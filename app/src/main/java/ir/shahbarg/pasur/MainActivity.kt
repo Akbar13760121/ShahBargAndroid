@@ -83,7 +83,7 @@ class MainActivity : Activity() {
 
             domStorageEnabled = true
 
-            allowFileAccess = false
+            allowFileAccess = true
 
             allowContentAccess = false
 
@@ -144,13 +144,6 @@ class MainActivity : Activity() {
                     filesDir.absolutePath
                 )
 
-                val page = assets.open(
-                    "index.html"
-                ).bufferedReader().use {
-
-                    it.readText()
-                }
-
                 runOnUiThread {
 
                     if (destroyed) {
@@ -164,13 +157,7 @@ class MainActivity : Activity() {
 
                     setContentView(webView)
 
-                    webView.loadDataWithBaseURL(
-                        "https://shahbarg.local/",
-                        page,
-                        "text/html",
-                        "UTF-8",
-                        null
-                    )
+                    webView.loadUrl("file:///android_asset/index.html")
 
                     enterFullscreen()
                 }
