@@ -15,6 +15,10 @@ import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.webkit.WebResourceError
+import android.webkit.WebResourceResponse
+
+import androidx.webkit.WebViewAssetLoader
 import android.widget.TextView
 
 import com.chaquo.python.Python
@@ -83,11 +87,11 @@ class MainActivity : Activity() {
 
             domStorageEnabled = true
 
-            allowFileAccess = true
+            allowFileAccess = false
 
             allowContentAccess = false
 
-            blockNetworkLoads = true
+            blockNetworkLoads = false
 
             setSupportZoom(false)
 
@@ -108,15 +112,51 @@ class MainActivity : Activity() {
         webView.webChromeClient =
             WebChromeClient()
 
+        val assetLoader = WebViewAssetLoader.Builder()
+            .addPathHandler(
+                "/assets/",
+                WebViewAssetLoader.AssetsPathHandler(this)
+            )
+            .build()
+
         webView.webViewClient =
             object : WebViewClient() {
+
+                override fun shouldInterceptRequest(
+                    view: WebView,
+                    request: WebResourceRequest
+                ): WebResourceResponse? {
+
+                    return assetLoader
+                        .shouldInterceptRequest(request.url)
+                }
 
                 override fun shouldOverrideUrlLoading(
                     view: WebView,
                     request: WebResourceRequest
                 ): Boolean {
 
-                    return true
+                    return request.url.host !=
+                        "appassets.androidplatform.net"
+                }
+
+                override fun onReceivedError(
+                    view: WebView,
+                    request: WebResourceRequest,
+                    error: WebResourceError
+                ) {
+
+                    if (request.isForMainFrame) {
+
+                        showError(
+                            RuntimeException(
+                                "WebView error " +
+                                error.errorCode + ": " +
+                                error.description +
+                                " (" + request.url + ")"
+                            )
+                        )
+                    }
                 }
             }
 
@@ -157,7 +197,7 @@ class MainActivity : Activity() {
 
                     setContentView(webView)
 
-                    webView.loadUrl("file:///android_asset/index.html")
+                    webView.loadUrl("https://appassets.androidplatform.net/assets/index.html")
 
                     enterFullscreen()
                 }
