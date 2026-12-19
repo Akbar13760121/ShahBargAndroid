@@ -43,6 +43,14 @@ class MainActivity : Activity() {
 
         super.onCreate(savedInstanceState)
 
+        Thread.setDefaultUncaughtExceptionHandler { _, error ->
+            runOnUiThread {
+                if (!destroyed) {
+                    showError(error)
+                }
+            }
+        }
+
         enterFullscreen()
 
         val loading = TextView(this)
@@ -167,15 +175,13 @@ class MainActivity : Activity() {
                     enterFullscreen()
                 }
 
-            } catch (error: Exception) {
+            } catch (error: Throwable) {
 
                 runOnUiThread {
 
                     if (!destroyed) {
 
-                        loading.text =
-                            "خطا در اجرای بازی\n\n" +
-                            error.message
+                        showError(error)
                     }
                 }
             }
@@ -203,7 +209,7 @@ class MainActivity : Activity() {
                         raw
                     ).toString()
 
-                } catch (error: Exception) {
+                } catch (error: Throwable) {
 
                     JSONObject()
                         .put(
@@ -255,6 +261,30 @@ class MainActivity : Activity() {
                 )
             }
         }
+    }
+
+    private fun showError(error: Throwable) {
+
+        val trace = android.util.Log.getStackTraceString(error)
+
+        val view = TextView(this)
+
+        view.text = "خطا در اجرای بازی\n\n" +
+            error.javaClass.name + "\n" +
+            (error.message ?: "") + "\n\n" + trace
+
+        view.textSize = 13f
+
+        view.setTextColor(Color.parseColor("#EAC477"))
+
+        view.setBackgroundColor(Color.parseColor("#061710"))
+
+        view.setPadding(32, 48, 32, 48)
+
+        view.movementMethod =
+            android.text.method.ScrollingMovementMethod()
+
+        setContentView(view)
     }
 
     private fun enterFullscreen() {
