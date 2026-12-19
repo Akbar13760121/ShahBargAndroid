@@ -1,0 +1,13 @@
+.gradle/
+.idea/
+build/
+app/build/
+local.properties
+*.jks
+*.keystore
+*.db
+*.db-shm
+*.db-wal
+__pycache__/
+*.pyc
+.env
