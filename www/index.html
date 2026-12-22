@@ -241,6 +241,7 @@ input:focus{border-color:var(--gold)}
 }
 .card.red{color:#c52632}
 .card{container-type:inline-size}
+#movingCards .card,body.v31Dealing .card{will-change:transform,opacity}
 .card .pips{position:absolute;inset:9% 12%;pointer-events:none}
 .card .pip{font-size:30cqw}
 .card .aceSuit{font-size:62cqw}
@@ -4980,6 +4981,7 @@ function cardElement(code,mode){
 
  img.alt=r+suit;
  img.draggable=false;
+ img.decoding='async';
 
  const file=(code[0]==='T'?'0'+code[1]:code)+'.png';
 
@@ -5147,14 +5149,31 @@ function validSelection(){
  );
 }
 
-function renderCards(){
- $('hand').replaceChildren(
-  ...state.hand.map(c=>cardElement(c,'hand'))
- );
+let lastCardSig='';
 
- $('board').replaceChildren(
-  ...state.board.map(c=>cardElement(c,'board'))
- );
+function renderCards(){
+ // FPS: only rebuild card DOM when cards/selection actually changed;
+ // rebuilding every refresh caused jitter and image re-decode.
+ const sig=[
+  state.hand.join(','),
+  state.board.join(','),
+  chosen||'',
+  selected.join(','),
+  state.turn,
+  state.status
+ ].join('|');
+
+ if(sig!==lastCardSig){
+  lastCardSig=sig;
+
+  $('hand').replaceChildren(
+   ...state.hand.map(c=>cardElement(c,'hand'))
+  );
+
+  $('board').replaceChildren(
+   ...state.board.map(c=>cardElement(c,'board'))
+  );
+ }
 
  const button=$('playButton');
 
@@ -5703,6 +5722,8 @@ function showResult(){
 
  const table=$('scoreTable');
 
+ lastCardSig='';
+ lastCardSig='';
  table.replaceChildren();
 
  function row(values,heading=false){
@@ -6014,6 +6035,8 @@ function fillLiveTable(){
 
  const table = $('liveTable');
 
+ lastCardSig='';
+ lastCardSig='';
  table.replaceChildren();
 
  const mine = state.live[state.team];
@@ -6326,6 +6349,7 @@ async function animateMove(event,generation){
 
  const originalCards = event.before || [];
 
+ lastCardSig='';
  table.replaceChildren(
   ...originalCards.map(c=>{
    const element = cardElement(c,'animation');
@@ -7530,6 +7554,7 @@ function v31PrepareDeal(){
   'v31WaitingDeal'
  );
 
+ lastCardSig='';
  $('hand').replaceChildren();
 
  $('opponentHand').replaceChildren();
