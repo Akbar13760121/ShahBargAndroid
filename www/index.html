@@ -222,7 +222,6 @@ input:focus{border-color:var(--gold)}
  box-shadow:0 5px 12px #0005;
  flex-shrink:0;
  transition:transform .2s,box-shadow .2s;
- animation:deal .25s ease-out;
 }
 .card img{
  position:absolute;
@@ -232,7 +231,6 @@ input:focus{border-color:var(--gold)}
  object-fit:fill;
  background:transparent;
  opacity:0;
- transition:opacity .18s ease;
 }
 .card img.loaded{
  opacity:1;
@@ -242,7 +240,12 @@ input:focus{border-color:var(--gold)}
  to{opacity:1;transform:translateY(0)}
 }
 .card.red{color:#c52632}
+.card{container-type:inline-size}
 .card .pips{position:absolute;inset:9% 12%;pointer-events:none}
+.card .pip{font-size:30cqw}
+.card .aceSuit{font-size:62cqw}
+.card .faceArt .crown{font-size:52cqw}
+.card .faceArt .faceLetter{font-size:30cqw}
 .card .pip{position:absolute;transform:translate(-50%,-50%);font-family:Georgia,serif;line-height:1}
 .card .pip.flip{transform:translate(-50%,-50%) rotate(180deg)}
 .card .aceSuit{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
@@ -4995,27 +4998,6 @@ function cardElement(code,mode){
  img.src='cards/'+file;
 
  element.append(img);
-
- // size the drawn art to the card itself, whatever the mode
- requestAnimationFrame(()=>{
-  const w=element.clientWidth||60;
-
-  const ace=element.querySelector('.aceSuit');
-
-  if(ace) ace.style.fontSize=(w*0.62)+'px';
-
-  const crown=element.querySelector('.crown');
-
-  if(crown) crown.style.fontSize=(w*0.52)+'px';
-
-  const letter=element.querySelector('.faceLetter');
-
-  if(letter) letter.style.fontSize=(w*0.30)+'px';
-
-  element.querySelectorAll('.pip').forEach(pip=>{
-   pip.style.fontSize=(w*0.30)+'px';
-  });
- });
 
  if(mode==='hand'){
   if(chosen===code){

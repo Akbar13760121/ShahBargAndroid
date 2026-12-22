@@ -1,6 +1,6 @@
 {
   "name": "shahbarg-android",
-  "version": "2.8.0",
+  "version": "2.9.0",
   "private": true,
   "description": "ShahBarg (Iranian Pasur) Android app powered by Capacitor",
   "scripts": {
