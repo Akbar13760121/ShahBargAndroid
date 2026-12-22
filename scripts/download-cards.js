@@ -30,7 +30,8 @@ async function downloadCards(destDir) {
   }
   // small batches + retries: the image host rate-limits parallel bursts
   let ok = 0;
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < 8; attempt++) {
+    if (attempt) await new Promise((r) => setTimeout(r, 3000));
     const missing = jobs.filter((j) => !fs.existsSync(j.dest) || fs.statSync(j.dest).size === 0);
     if (!missing.length) break;
     for (let i = 0; i < missing.length; i += 4) {

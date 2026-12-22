@@ -32,10 +32,10 @@ fs.writeFileSync(manifestPath, manifest);
 
 const gradlePath = path.join('android', 'app', 'build.gradle');
 let gradle = fs.readFileSync(gradlePath, 'utf8');
-gradle = gradle.replace(/versionCode \d+/, 'versionCode 46');
-gradle = gradle.replace(/versionName "[^"]*"/, 'versionName "2.7-full-cards"');
+gradle = gradle.replace(/versionCode \d+/, 'versionCode 47');
+gradle = gradle.replace(/versionName "[^"]*"/, 'versionName "2.8-real-cards"');
 fs.writeFileSync(gradlePath, gradle);
-console.log('[install-native] version set to 31 / 2.7-full-cards');
+console.log('[install-native] version set to 31 / 2.8-real-cards');
 
 try {
   const { generateIcons } = require('./generate-icon');
@@ -44,4 +44,15 @@ try {
 } catch (e) {
   console.error('[install-native] icon generation failed', e);
   process.exit(1);
+}
+
+try {
+  const { execFileSync } = require('child_process');
+  execFileSync(process.execPath, [
+    path.join('scripts', 'download-cards.js'),
+    path.join('android', 'app', 'src', 'main', 'assets', 'public', 'cards')
+  ], { stdio: 'inherit' });
+  console.log('[install-native] real card faces bundled for offline play');
+} catch (e) {
+  console.error('[install-native] card bundling incomplete; app will fall back to online/drawn cards');
 }

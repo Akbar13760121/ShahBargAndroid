@@ -4973,6 +4973,29 @@ function cardElement(code,mode){
   element.append(pips);
  }
 
+ const img=document.createElement('img');
+
+ img.alt=r+suit;
+ img.draggable=false;
+
+ const file=(code[0]==='T'?'0'+code[1]:code)+'.png';
+
+ img.onload=()=>img.classList.add('loaded');
+
+ img.onerror=()=>{
+  if(!img.dataset.online){
+   img.dataset.online='1';
+
+   img.src='https://deckofcardsapi.com/static/img/'+file;
+  }else{
+   img.remove();
+  }
+ };
+
+ img.src='cards/'+file;
+
+ element.append(img);
+
  // size the drawn art to the card itself, whatever the mode
  requestAnimationFrame(()=>{
   const w=element.clientWidth||60;
