@@ -3924,6 +3924,19 @@ body.v3playing #game{
    🤖 بازی با کامپیوتر
   </button>
 
+  <button class="btn green wide"
+   id="hostLocalBtn"
+   onclick="toggleLocalHost()">
+   📡 میزبانی بازی محلی (بدون اینترنت)
+  </button>
+
+  <div id="hostInfoBox" hidden
+   style="background:#06231a;border:1px solid #d5ad6366;border-radius:14px;padding:10px;margin-bottom:12px;font-size:12px;line-height:1.9;color:#ffe6b0">
+   <div>سرور داخلی روشن است! گوشی دوم این آدرس را در ⚙️ تنظیمات وارد کند:</div>
+   <div id="hostUrlText" dir="ltr" style="font-weight:bold;font-size:14px;color:#7df3bf;word-break:break-all;margin:4px 0"></div>
+   <button class="btn small" onclick="copyHostUrl()">📋 کپی آدرس</button>
+  </div>
+
   <div class="row">
    <input id="joinCode"
     inputmode="numeric"
@@ -4098,6 +4111,11 @@ body.v3playing #game{
 
   <button class="btn gold wide" onclick="saveProfile()">
    ذخیره پروفایل
+  </button>
+
+  <button class="btn wide"
+   onclick="closeBox('profileBox');openBox('settings');setTimeout(()=>$('serverUrlInput')?.focus(),50)">
+   ⚙️ تنظیم آدرس سرور
   </button>
 
   <button class="btn wide"
@@ -4298,6 +4316,7 @@ body.v3playing #game{
 
 <div id="toast" hidden></div>
 
+<script src="./local-engine.js"></script>
 <script>
 
 const $ = id => document.getElementById(id);
@@ -4370,12 +4389,88 @@ function saveServerUrl(){
  }
  if(raw) localStorage.setItem('shahServerUrl', raw);
  else localStorage.removeItem('shahServerUrl');
- toast(raw ? 'آدرس سرور ذخیره شد' : 'آدرس سرور روی حالت پیش‌فرض تنظیم شد');
+ toast(raw ? 'آدرس سرور ذخیره شد' : 'حالت آفلاین (بدون نیاز به سرور) فعال شد');
  if(token){ boot(); }
+}
+
+function getLocalServerPlugin(){
+ try{
+  return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalServer
+   ? window.Capacitor.Plugins.LocalServer
+   : null;
+ }catch{ return null; }
+}
+
+let localHostRunning = false;
+let localHostUrl = '';
+
+function updateHostUI(status){
+ localHostRunning = !!(status && status.running);
+ localHostUrl = (status && status.url) || '';
+ const btn = $('hostLocalBtn');
+ const box = $('hostInfoBox');
+ const txt = $('hostUrlText');
+ if(btn){
+  btn.textContent = localHostRunning
+   ? '🛑 خاموش کردن سرور محلی'
+   : '📡 میزبانی بازی محلی (بدون اینترنت)';
+ }
+ if(box) box.hidden = !localHostRunning;
+ if(txt) txt.textContent = localHostUrl;
+}
+
+async function toggleLocalHost(){
+ const plugin = getLocalServerPlugin();
+ if(!plugin){
+  toast('سرور داخلی فقط داخل اپ اندروید جدید فعال است');
+  return;
+ }
+ try{
+  if(localHostRunning){
+   const st = await plugin.stopServer();
+   updateHostUI(st);
+   localStorage.removeItem('shahServerUrl');
+   if($('serverUrlInput')) $('serverUrlInput').value = '';
+   token = '';
+   localStorage.removeItem('shahToken');
+   toast('سرور محلی خاموش شد');
+  }else{
+   const st = await plugin.startServer();
+   updateHostUI(st);
+   const hostLocal = st.localUrl || ('http://127.0.0.1:' + (st.port || 8000));
+   localStorage.setItem('shahServerUrl', hostLocal);
+   if($('serverUrlInput')) $('serverUrlInput').value = hostLocal;
+   token = '';
+   localStorage.removeItem('shahToken');
+   toast('سرور محلی روشن شد! آدرس را به گوشی دوم بدهید');
+   openProfile();
+  }
+ }catch(e){
+  toast((e && e.message) ? e.message : 'خطا در راه‌اندازی سرور داخلی');
+ }
+}
+
+async function copyHostUrl(){
+ if(!localHostUrl) return;
+ try{
+  await navigator.clipboard.writeText(localHostUrl);
+  toast('آدرس سرور محلی کپی شد');
+ }catch{
+  prompt('این آدرس را در تنظیمات گوشی دوم وارد کنید:', localHostUrl);
+ }
 }
 
 async function api(action,data={}){
  const base = getServerBase();
+ if(!base && typeof window.localShahBargApi === 'function'){
+  return await window.localShahBargApi(action, data);
+ }
+ if(!base && (window.Capacitor || location.protocol === 'file:' || location.protocol === 'capacitor:')){
+  closeBox('profileBox');
+  openBox('settings');
+  setTimeout(()=>$('serverUrlInput')?.focus(), 50);
+  throw new Error('اول آدرس سرور بازی را در تنظیمات وارد و ذخیره کنید');
+ }
  const response = await fetch(base + '/api',{
   method:'POST',
   headers:{
@@ -4388,6 +4483,11 @@ async function api(action,data={}){
    ...data
   })
  });
+
+ const contentType = (response.headers.get('content-type') || '').toLowerCase();
+ if(!contentType.includes('application/json')){
+  throw new Error('پاسخ معتبری از سرور دریافت نشد؛ آدرس سرور را بررسی کنید');
+ }
 
  const result = await response.json();
 
