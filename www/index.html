@@ -4179,6 +4179,15 @@ body.v3playing #game{
    <option value="gold">طلایی</option>
   </select>
 
+  <div class="menuTitle">سرعت بازی</div>
+
+  <select id="gameSpeed" onchange="saveSettings()">
+   <option value="1.6">🐢 آهسته</option>
+   <option value="1">معمولی</option>
+   <option value="0.55">⚡ سریع</option>
+   <option value="0.3">🚀 خیلی سریع</option>
+  </select>
+
   <button class="btn wide"
    onclick="toggleSound()">
    🔊 روشن / خاموش کردن صدا
@@ -4656,12 +4665,26 @@ function toggleSound(){
  toast(sound?'صدا فعال شد':'صدا غیرفعال شد');
 }
 
+function speedFactor(){
+ const value=parseFloat(
+  localStorage.getItem('shahSpeed') || '1'
+ );
+
+ return Number.isFinite(value) && value>0 ? value : 1;
+}
+
 function saveSettings(){
  const value=$('backStyle').value;
 
  localStorage.setItem('shahBack',value);
 
  document.body.dataset.back=value;
+
+ const speed=$('gameSpeed');
+
+ if(speed){
+  localStorage.setItem('shahSpeed',speed.value);
+ }
 }
 
 // --------------------
@@ -5799,6 +5822,11 @@ async function boot(){
  $('backStyle').value=
   localStorage.getItem('shahBack') || 'blue';
 
+ if($('gameSpeed')){
+  $('gameSpeed').value=
+   localStorage.getItem('shahSpeed') || '1';
+ }
+
  saveSettings();
 
  $('soundBtn').textContent=sound?'🔊':'🔇';
@@ -6247,7 +6275,7 @@ function showHistory(){
 
 function sleep(ms){
  return new Promise(resolve=>{
-  setTimeout(resolve,ms);
+  setTimeout(resolve,ms*speedFactor());
  });
 }
 
@@ -6399,7 +6427,7 @@ async function animateMove(event,generation){
     'translateY(0) rotate(0deg) scale(1)'
   }
  ],{
-  duration,
+  duration:Math.round(duration*speedFactor()),
   easing:'cubic-bezier(.2,.8,.24,1)'
  });
 
@@ -6444,7 +6472,7 @@ async function animateMove(event,generation){
     transform:'scale(1) translateY(0)'
    }
   ],{
-   duration:reduced ? 1 : 230,
+   duration:reduced ? 1 : Math.round(230*speedFactor()),
    easing:'ease-out'
   });
  }

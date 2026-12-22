@@ -15,6 +15,15 @@
   const PROFILE_KEY = "shahLocalProfile_v1";
   const GAME_KEY = "shahLocalGame_v1";
 
+  function speedFactor() {
+    try {
+      const value = parseFloat(localStorage.getItem("shahSpeed") || "1");
+      return Number.isFinite(value) && value > 0 ? value : 1;
+    } catch {
+      return 1;
+    }
+  }
+
   function nowSec() {
     return Date.now() / 1000;
   }
@@ -200,7 +209,7 @@
 
     game.message = "دور جدید آغاز شد";
     game.deadline = nowSec() + TURN_SECONDS;
-    game.bot_at = nowSec() + 0.9;
+    game.bot_at = nowSec() + 0.9 * speedFactor();
     game.move = (game.move || 0) + 1;
     game.event = { type: "deal", id: game.move };
   }
@@ -332,7 +341,7 @@
     if (game.status === "playing") {
       game.deadline = nowSec() + TURN_SECONDS;
     }
-    game.bot_at = nowSec() + 0.85 + Math.random() * 0.55;
+    game.bot_at = nowSec() + (0.85 + Math.random() * 0.55) * speedFactor();
     saveGameData(game);
   }
 
