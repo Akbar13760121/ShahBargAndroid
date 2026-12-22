@@ -32,7 +32,7 @@ fs.writeFileSync(manifestPath, manifest);
 
 const gradlePath = path.join('android', 'app', 'build.gradle');
 let gradle = fs.readFileSync(gradlePath, 'utf8');
-gradle = gradle.replace(/versionCode \d+/, 'versionCode 31');
-gradle = gradle.replace(/versionName "[^"]*"/, 'versionName "2.2-bluetooth"');
+gradle = gradle.replace(/versionCode \d+/, 'versionCode 41');
+gradle = gradle.replace(/versionName "[^"]*"/, 'versionName "2.3-akbar-pasur"');
 fs.writeFileSync(gradlePath, gradle);
-console.log('[install-native] version set to 31 / 2.2-bluetooth');
+console.log('[install-native] version set to 31 / 2.3-akbar-pasur');
