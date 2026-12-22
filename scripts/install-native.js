@@ -32,10 +32,10 @@ fs.writeFileSync(manifestPath, manifest);
 
 const gradlePath = path.join('android', 'app', 'build.gradle');
 let gradle = fs.readFileSync(gradlePath, 'utf8');
-gradle = gradle.replace(/versionCode \d+/, 'versionCode 44');
-gradle = gradle.replace(/versionName "[^"]*"/, 'versionName "2.5-cardfix"');
+gradle = gradle.replace(/versionCode \d+/, 'versionCode 45');
+gradle = gradle.replace(/versionName "[^"]*"/, 'versionName "2.6-full-cards"');
 fs.writeFileSync(gradlePath, gradle);
-console.log('[install-native] version set to 31 / 2.5-cardfix');
+console.log('[install-native] version set to 31 / 2.6-full-cards');
 
 try {
   const { generateIcons } = require('./generate-icon');

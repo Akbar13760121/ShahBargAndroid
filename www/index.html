@@ -242,6 +242,15 @@ input:focus{border-color:var(--gold)}
  to{opacity:1;transform:translateY(0)}
 }
 .card.red{color:#c52632}
+.card .pips{position:absolute;inset:9% 12%;pointer-events:none}
+.card .pip{position:absolute;transform:translate(-50%,-50%);font-family:Georgia,serif;line-height:1}
+.card .pip.flip{transform:translate(-50%,-50%) rotate(180deg)}
+.card .aceSuit{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.card .faceArt{position:absolute;inset:8% 11%;border:2px solid #c9a45c;border-radius:6px;background:linear-gradient(160deg,#fdf6e0,#f3e2b3 55%,#e8cf96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;pointer-events:none;overflow:hidden}
+.card .faceArt .crown{line-height:1;text-shadow:0 1px 0 #fff8}
+.card .faceArt .faceLetter{font-family:Georgia,serif;font-weight:bold;line-height:1}
+.card.red .faceArt{background:linear-gradient(160deg,#fdf0ec,#f6d9d2 55%,#eec3ba)}
+
 .corner{
  position:absolute;
  left:5px;
@@ -4856,25 +4865,6 @@ function resetRoom(){
 // Cards
 // --------------------
 
-let cardFacesPreloaded=false;
-
-function preloadCardFaces(){
- if(cardFacesPreloaded) return;
-
- cardFacesPreloaded=true;
-
- for(const rank of 'A23456789TJQK'){
-  for(const suit of 'SHDC'){
-   const file=rank==='T'?'0'+suit:rank+suit;
-
-   const img=new Image();
-
-   img.src='https://deckofcardsapi.com/static/img/'+file+'.png';
-  }
- }
-}
-
-preloadCardFaces();
 
 function cardElement(code,mode){
  const element=document.createElement('button');
@@ -4921,36 +4911,88 @@ function cardElement(code,mode){
   element.append(corner);
  }
 
- const center=document.createElement('div');
+ const pipLayouts={
+  '2':[[50,16],[50,84]],
+  '3':[[50,16],[50,50],[50,84]],
+  '4':[[30,16],[70,16],[30,84],[70,84]],
+  '5':[[30,16],[70,16],[50,50],[30,84],[70,84]],
+  '6':[[30,16],[70,16],[30,50],[70,50],[30,84],[70,84]],
+  '7':[[30,16],[70,16],[50,33],[30,50],[70,50],[30,84],[70,84]],
+  '8':[[30,16],[70,16],[50,33],[30,50],[70,50],[50,67],[30,84],[70,84]],
+  '9':[[30,15],[70,15],[30,38],[70,38],[50,50],[30,62],[70,62],[30,85],[70,85]],
+  '10':[[30,15],[70,15],[50,27],[30,38],[70,38],[30,62],[70,62],[50,73],[30,85],[70,85]]
+ };
 
- center.className='centerSuit';
+ if(r==='A'){
+  const ace=document.createElement('div');
 
- center.textContent={
-  K:'♚',
-  Q:'♛',
-  J:'♞'
- }[r] || suit;
+  ace.className='aceSuit';
 
- element.append(center);
+  ace.textContent=suit;
 
- const img=document.createElement('img');
+  element.append(ace);
+ }else if('JQK'.includes(r)){
+  const face=document.createElement('div');
 
- img.alt=r+suit;
- img.draggable=false;
+  face.className='faceArt';
 
- const file=code[0]==='T'
-  ?'0'+code[1]
-  :code;
+  const crown=document.createElement('div');
 
- img.src=
- 'https://deckofcardsapi.com/static/img/'
- +file+'.png';
+  crown.className='crown';
 
- img.onload=()=>img.classList.add('loaded');
+  crown.textContent={K:'♚',Q:'♛',J:'♞'}[r];
 
- img.onerror=()=>img.remove();
+  const letter=document.createElement('div');
 
- element.append(img);
+  letter.className='faceLetter';
+
+  letter.textContent=r+suit;
+
+  face.append(crown,letter);
+
+  element.append(face);
+ }else{
+  const pips=document.createElement('div');
+
+  pips.className='pips';
+
+  for(const [x,y] of pipLayouts[r]||[]){
+   const pip=document.createElement('span');
+
+   pip.className='pip'+(y>55?' flip':'');
+
+   pip.style.left=x+'%';
+
+   pip.style.top=y+'%';
+
+   pip.textContent=suit;
+
+   pips.append(pip);
+  }
+
+  element.append(pips);
+ }
+
+ // size the drawn art to the card itself, whatever the mode
+ requestAnimationFrame(()=>{
+  const w=element.clientWidth||60;
+
+  const ace=element.querySelector('.aceSuit');
+
+  if(ace) ace.style.fontSize=(w*0.62)+'px';
+
+  const crown=element.querySelector('.crown');
+
+  if(crown) crown.style.fontSize=(w*0.52)+'px';
+
+  const letter=element.querySelector('.faceLetter');
+
+  if(letter) letter.style.fontSize=(w*0.30)+'px';
+
+  element.querySelectorAll('.pip').forEach(pip=>{
+   pip.style.fontSize=(w*0.30)+'px';
+  });
+ });
 
  if(mode==='hand'){
   if(chosen===code){
