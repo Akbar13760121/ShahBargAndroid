@@ -3937,6 +3937,12 @@ body.v3playing #game{
    <button class="btn small" onclick="copyHostUrl()">📋 کپی آدرس</button>
   </div>
 
+  <button class="btn wide"
+   id="btGameBtn"
+   onclick="window.shahBt && window.shahBt.openModal()">
+   🔵 بازی ۲نفره با بلوتوث (بدون هات‌اسپات)
+  </button>
+
   <div class="row">
    <input id="joinCode"
     inputmode="numeric"
@@ -4312,11 +4318,40 @@ body.v3playing #game{
  </div>
 </div>
 
+<div class="overlay" id="btModal" hidden>
+ <div class="panel v2modal">
+  <h2>🔵 بازی ۲نفره با بلوتوث</h2>
+
+  <div id="btStatusText" class="v2note" style="margin-bottom:12px;line-height:1.8">
+   دو گوشی باید یک‌بار در تنظیمات بلوتوث Android با هم Pair شده باشند.
+  </div>
+
+  <button class="btn gold wide" style="margin-bottom:10px"
+   onclick="window.shahBt && window.shahBt.host()">
+   📡 میزبان شو (منتظر اتصال حریف)
+  </button>
+
+  <div id="btDeviceList" style="max-height:220px;overflow-y:auto;margin-bottom:10px"></div>
+
+  <div class="row">
+   <button class="btn"
+    onclick="window.shahBt && window.shahBt.refreshDevices()">
+    🔄 بروزرسانی لیست
+   </button>
+   <button class="btn red"
+    onclick="window.shahBt && window.shahBt.disconnect(); closeBox('btModal')">
+    بستن
+   </button>
+  </div>
+ </div>
+</div>
+
 <div id="surEffect"></div>
 
 <div id="toast" hidden></div>
 
 <script src="./local-engine.js"></script>
+<script src="./bluetooth-game.js"></script>
 <script>
 
 const $ = id => document.getElementById(id);
@@ -4460,7 +4495,15 @@ async function copyHostUrl(){
  }
 }
 
+window.onBluetoothGameReady = function(){
+ closeBox('btModal');
+ enter('BT');
+};
+
 async function api(action,data={}){
+ if(window.shahBt && window.shahBt.isActive()){
+  return await window.shahBt.api(action, data);
+ }
  const base = getServerBase();
  if(!base && typeof window.localShahBargApi === 'function'){
   return await window.localShahBargApi(action, data);

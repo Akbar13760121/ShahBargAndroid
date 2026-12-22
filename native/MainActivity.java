@@ -7,6 +7,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(LocalServerPlugin.class);
+        registerPlugin(BluetoothPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

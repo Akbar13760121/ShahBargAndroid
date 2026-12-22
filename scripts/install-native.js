@@ -7,13 +7,32 @@ if (!fs.existsSync(path.join('android', 'app'))) {
   process.exit(0);
 }
 fs.mkdirSync(javaDir, { recursive: true });
-for (const file of ['LocalServerPlugin.java', 'MainActivity.java']) {
+for (const file of ['LocalServerPlugin.java', 'BluetoothPlugin.java', 'MainActivity.java']) {
   fs.copyFileSync(path.join('native', file), path.join(javaDir, file));
   console.log('[install-native] copied', file);
 }
+
+const manifestPath = path.join('android', 'app', 'src', 'main', 'AndroidManifest.xml');
+let manifest = fs.readFileSync(manifestPath, 'utf8');
+for (const perm of [
+  'android.permission.BLUETOOTH',
+  'android.permission.BLUETOOTH_ADMIN',
+  'android.permission.BLUETOOTH_CONNECT',
+  'android.permission.BLUETOOTH_SCAN',
+]) {
+  if (!manifest.includes(perm)) {
+    manifest = manifest.replace(
+      '</manifest>',
+      `    <uses-permission android:name="${perm}" />\n</manifest>`
+    );
+    console.log('[install-native] added permission', perm);
+  }
+}
+fs.writeFileSync(manifestPath, manifest);
+
 const gradlePath = path.join('android', 'app', 'build.gradle');
 let gradle = fs.readFileSync(gradlePath, 'utf8');
-gradle = gradle.replace(/versionCode \d+/, 'versionCode 21');
-gradle = gradle.replace(/versionName "[^"]*"/, 'versionName "2.1-local"');
+gradle = gradle.replace(/versionCode \d+/, 'versionCode 31');
+gradle = gradle.replace(/versionName "[^"]*"/, 'versionName "2.2-bluetooth"');
 fs.writeFileSync(gradlePath, gradle);
-console.log('[install-native] version set to 21 / 2.1-local');
+console.log('[install-native] version set to 31 / 2.2-bluetooth');
