@@ -11,3 +11,8 @@ local.properties
 __pycache__/
 *.pyc
 .env
+node_modules/
+android/app/build/
+android/build/
+android/.gradle/
+*.apk

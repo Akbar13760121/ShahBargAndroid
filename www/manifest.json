@@ -1,0 +1,18 @@
+{
+  "name": "شاه‌برگ",
+  "short_name": "شاه‌برگ",
+  "description": "پاسور ایرانی",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#061b14",
+  "theme_color": "#0b392b",
+  "lang": "fa",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

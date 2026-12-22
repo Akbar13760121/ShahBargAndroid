@@ -1,0 +1,12 @@
+{
+  "appId": "ir.shahbarg.pasur",
+  "appName": "شاه‌برگ",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}
