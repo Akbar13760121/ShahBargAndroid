@@ -4157,6 +4157,8 @@ body.v3playing #game{
 
   <h2>⚙️ تنظیمات</h2>
 
+  <div class="menuTitle">نسخه 3.3-boardfix</div>
+
   <div class="menuTitle">آدرس سرور آنلاین</div>
 
   <input id="serverUrlInput"
@@ -6331,7 +6333,9 @@ async function runMoveAnimations(){
    animationQueue.length
    && generation === animationGeneration
   ){
-   const event = animationQueue.shift();
+   const event = animationQueue.length>1
+    ? animationQueue.splice(0,animationQueue.length-1) && animationQueue.shift()
+    : animationQueue.shift();
 
    await animateMove(event,generation);
   }
@@ -6379,7 +6383,10 @@ async function animateMove(event,generation){
 
  lastCardSig='';
  table.replaceChildren(
-  ...originalCards.map(c=>{
+  ...(event.selected.length
+   ? originalCards
+   : [...originalCards,event.card]
+  ).map(c=>{
    const element = cardElement(c,'animation');
 
    if(event.selected.includes(c)){
