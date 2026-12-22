@@ -6403,9 +6403,26 @@ async function animateMove(event,generation){
   easing:'cubic-bezier(.2,.8,.24,1)'
  });
 
- await sleep(duration + 220);
+ await sleep(duration + 80);
 
  if(generation !== animationGeneration) return;
+
+ // Land the played card on the board right away, so the board never
+ // lags one move behind while the capture animation finishes.
+ const afterCards = event.selected.length
+  ? originalCards.filter(c=>!event.selected.includes(c))
+  : [...originalCards,event.card];
+
+ lastCardSig='';
+ table.replaceChildren(
+  ...afterCards.map(c=>{
+   const element = cardElement(c,'animation');
+
+   element.style.pointerEvents = 'none';
+
+   return element;
+  })
+ );
 
  for(const c of event.selected){
   const selectedCard = cardElement(
@@ -6435,7 +6452,7 @@ async function animateMove(event,generation){
  if(event.selected.length){
   tone(640,.14);
 
-  await sleep(reduced ? 300 : 480);
+  await sleep(reduced ? 200 : 300);
 
   if(generation !== animationGeneration) return;
 
@@ -6479,7 +6496,7 @@ async function animateMove(event,generation){
   }
 
  }else{
-  await sleep(reduced ? 250 : 420);
+  await sleep(reduced ? 150 : 220);
 
   if(generation !== animationGeneration) return;
  }
