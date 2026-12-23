@@ -4157,7 +4157,7 @@ body.v3playing #game{
 
   <h2>⚙️ تنظیمات</h2>
 
-  <div class="menuTitle">نسخه 3.3-boardfix</div>
+  <div class="menuTitle">نسخه 3.4-boardfix2</div>
 
   <div class="menuTitle">آدرس سرور آنلاین</div>
 
@@ -6630,7 +6630,7 @@ function v3Node(tag,cls,text){
 
 function v3Delay(ms){
  return new Promise(
-  resolve=>setTimeout(resolve,ms)
+  resolve=>setTimeout(resolve,ms*speedFactor())
  );
 }
 
@@ -7128,7 +7128,7 @@ function v3Fly(
  element.animate(
   frames,
   {
-   duration,
+   duration:Math.round(duration*speedFactor()),
    easing:'cubic-bezier(.22,.72,.25,1)',
    fill:'forwards'
   }
@@ -7152,7 +7152,11 @@ async function v3Animate(event,generation){
 
  const captureElements=[];
 
- const oldCards=before.map(code=>{
+ const boardNow=selectedCards.length
+  ? before
+  : [...before,event.card];
+
+ const oldCards=boardNow.map(code=>{
 
   const element=cardElement(code,'animation');
 
@@ -7170,7 +7174,7 @@ async function v3Animate(event,generation){
 
  board.replaceChildren(...oldCards);
 
- v3ResizeBoard(before.length);
+ v3ResizeBoard(boardNow.length);
 
  stage.hidden=false;
 
@@ -7260,6 +7264,23 @@ async function v3Animate(event,generation){
   }
 
   paperSound();
+
+  lastCardSig='';
+  board.replaceChildren(
+   ...before
+    .filter(code=>!selectedCards.includes(code))
+    .map(code=>{
+     const element=cardElement(code,'animation');
+
+     element.style.pointerEvents='none';
+
+     return element;
+    })
+  );
+
+  v3ResizeBoard(
+   before.length-selectedCards.length
+  );
 
   await v3Delay(V3_REDUCED?100:190);
 
