@@ -3897,6 +3897,18 @@ body.v3playing #game{
  }
 }
 
+
+/* Old-WebView / small-phone compatibility: plain px fallbacks first,
+   modern units after (old engines ignore what they cannot parse). */
+.card{container-type:normal}
+#game #hand .card{width:64px!important;width:clamp(54px,16vw,74px)!important;min-width:54px}
+#game #board .card{width:64px;width:var(--v3-board-card,64px);min-width:44px}
+#movingCards .card{width:72px;width:clamp(56px,18vw,92px)}
+#opponentHand .card{width:28px}
+.card .pip{font-size:20px;font-size:30cqw}
+.card .aceSuit{font-size:42px;font-size:62cqw}
+.card .faceArt .crown{font-size:36px;font-size:52cqw}
+.card .faceArt .faceLetter{font-size:20px;font-size:30cqw}
 </style>
 </head>
 
@@ -4157,7 +4169,7 @@ body.v3playing #game{
 
   <h2>⚙️ تنظیمات</h2>
 
-  <div class="menuTitle">نسخه 3.4-boardfix2</div>
+  <div class="menuTitle">نسخه 3.5-smallphone</div>
 
   <div class="menuTitle">آدرس سرور آنلاین</div>
 
